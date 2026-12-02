@@ -107,7 +107,7 @@ body {
 svg text { font-family: var(--body); }
 
 /* ── пульт ── */
-.bar { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 14px; align-items: center; }
+.bar { display: grid; grid-template-columns: auto auto 1fr auto auto auto; gap: 14px; align-items: center; }
 button { font: 600 15px/1 var(--body); color: var(--fg); background: rgba(246, 247, 252, .08); border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px; cursor: pointer; }
 button:hover { background: rgba(246, 247, 252, .14); }
 button:focus-visible, .chap:focus-visible, #scrub:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
@@ -144,7 +144,7 @@ button.primary { background: var(--violet); border-color: transparent; }
 .gal figcaption { font: 500 13px/1.3 var(--body); color: var(--muted); max-width: 576px; }
 .gal-nav { display: flex; gap: 8px; justify-content: flex-end; }
 @media (max-width: 720px) {
-  .bar { grid-template-columns: auto auto 1fr; }
+  .bar { grid-template-columns: auto auto 1fr auto; }
   .bar .opt { display: none; }
   .gal img { height: 260px; }
   .gal img.wide { width: 416px; }
@@ -170,9 +170,11 @@ button.primary { background: var(--violet); border-color: transparent; }
     <button id="play" type="button" class="primary" aria-label="Смотреть">▶</button>
     <span id="time">0:00 / 0:00</span>
     <div id="scrub" role="slider" tabindex="0" aria-label="Позиция просмотра" aria-valuemin="0"><div class="track"></div><div class="fill"></div></div>
+    <button id="mute" type="button" aria-label="Выключить звук" title="Звук (M)">🔊</button>
     <button id="details-btn" type="button" class="opt">Подробнее</button>
     <button id="fs" type="button" class="opt" aria-label="Во весь экран">⛶</button>
   </div>
+  <audio id="bgm" src="bgm.mp3" preload="auto"></audio>
   <nav class="chapters" id="chapters" aria-label="Главы"></nav>
 </div>
 
@@ -973,18 +975,93 @@ const scrub = document.getElementById("scrub");
 const fill = scrub.querySelector(".fill");
 const chaptersEl = document.getElementById("chapters");
 const overlay = document.getElementById("play-overlay");
+const bgm = document.getElementById("bgm");
+const muteBtn = document.getElementById("mute");
 
 const starts = [];
 let acc = 0;
 for (const s of S) { starts.push(acc); acc += s.dur; }
 const TOTAL = acc;
 const POSTER = 6.2;
+const KITCHEN_AT = starts[S.findIndex((s) => s.id === "kitchen")] + 7;
 let T = POSTER;
 let playing = false;
 let started = false;
 let cur = -1;
 let update = null;
 let lastNow = null;
+let muted = false;
+try { muted = localStorage.getItem("vezuvium-pres-muted") === "1"; } catch {}
+let kitchenFired = false;
+let actx = null;
+
+function getAudioCtx() {
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  if (!actx) actx = new Ctor();
+  if (actx.state === "suspended") actx.resume().catch(() => {});
+  return actx;
+}
+function playKitchenBell() {
+  if (muted) return;
+  const c = getAudioCtx();
+  if (!c) return;
+  const now = c.currentTime;
+  [[880, 0, 0.22], [1174.66, 0.14, 0.36]].forEach(([freq, off, dur]) => {
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now + off);
+    g.gain.setValueAtTime(0.0001, now + off);
+    g.gain.exponentialRampToValueAtTime(0.085, now + off + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now + off);
+    osc.stop(now + off + dur + 0.02);
+  });
+}
+function playSweep() {
+  if (muted) return;
+  const c = getAudioCtx();
+  if (!c) return;
+  const dur = 0.26;
+  const len = Math.floor(c.sampleRate * dur);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const filt = c.createBiquadFilter();
+  filt.type = "bandpass";
+  filt.Q.value = 1.6;
+  const now = c.currentTime;
+  filt.frequency.setValueAtTime(420, now);
+  filt.frequency.exponentialRampToValueAtTime(1150, now + dur);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.028, now + 0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  src.connect(filt);
+  filt.connect(g);
+  g.connect(c.destination);
+  src.start(now);
+}
+function syncAudioState() {
+  bgm.muted = muted;
+  bgm.volume = detailsEl && !detailsEl.hidden ? 0.16 : 0.62;
+  muteBtn.textContent = muted ? "🔇" : "🔊";
+  muteBtn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
+  muteBtn.setAttribute("aria-pressed", String(muted));
+  if (playing && !muted) {
+    if (bgm.readyState >= 1 && Math.abs(bgm.currentTime - T) > 0.28) {
+      bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+    }
+    bgm.play().catch(() => {});
+  } else {
+    bgm.pause();
+  }
+}
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 scrub.setAttribute("aria-valuemax", String(Math.round(TOTAL)));
@@ -1007,16 +1084,22 @@ function sceneIndex(t) {
   return i;
 }
 function mount(i) {
+  const prev = cur;
   layer.innerHTML = "";
   const root = el("div", "scene", null, layer);
   update = S[i].build(root);
   cur = i;
   chapButtons.forEach((b, k) => b.classList.toggle("on", k === i));
+  if (prev >= 0 && started && playing) playSweep();
 }
 function render() {
   const i = sceneIndex(T);
   if (i !== cur) mount(i);
   const local = T - starts[i];
+  if (playing && !muted && !kitchenFired && T >= KITCHEN_AT && T < KITCHEN_AT + 6) {
+    kitchenFired = true;
+    playKitchenBell();
+  }
   const d = S[i].dur;
   const inA = i === 0 ? 1 : seg(local, 0, 0.35);
   const outA = i === S.length - 1 ? 1 : seg(local, d, d - 0.35);
@@ -1042,6 +1125,9 @@ function render() {
 function loop(now) {
   if (playing && lastNow != null) {
     T += Math.min(0.1, (now - lastNow) / 1000);
+    if (!muted && !bgm.paused && bgm.readyState >= 2 && Math.abs(bgm.currentTime - T) > 0.35) {
+      bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+    }
     if (T >= TOTAL) { T = TOTAL - 0.001; setPlaying(false); }
   }
   lastNow = now;
@@ -1052,19 +1138,37 @@ function setPlaying(v) {
   playing = v;
   playBtn.textContent = v ? "❚❚" : "▶";
   playBtn.setAttribute("aria-label", v ? "Пауза" : "Смотреть");
+  syncAudioState();
 }
 function start() {
   started = true;
   overlay.hidden = true;
   if (T === POSTER) T = 0;
+  kitchenFired = T >= KITCHEN_AT;
+  getAudioCtx();
   setPlaying(true);
 }
-function seek(t) { T = clamp(t, 0, TOTAL - 0.001); }
+function seek(t) {
+  T = clamp(t, 0, TOTAL - 0.001);
+  kitchenFired = T >= KITCHEN_AT;
+  if (bgm.readyState >= 1) bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+}
+function toggleMute() {
+  muted = !muted;
+  try { localStorage.setItem("vezuvium-pres-muted", muted ? "1" : "0"); } catch {}
+  if (!muted) getAudioCtx();
+  syncAudioState();
+}
+muteBtn.addEventListener("click", toggleMute);
+bgm.addEventListener("loadedmetadata", () => {
+  if (Math.abs(bgm.currentTime - T) > 0.25) bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+  syncAudioState();
+});
 
 overlay.addEventListener("click", start);
 playBtn.addEventListener("click", () => {
   if (!started) { start(); return; }
-  if (!playing && T >= TOTAL - 0.01) T = 0;
+  if (!playing && T >= TOTAL - 0.01) seek(0);
   setPlaying(!playing);
 });
 function scrubTo(e) {
@@ -1098,6 +1202,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "]") seek(starts[Math.min(S.length - 1, sceneIndex(T) + 1)] + 0.01);
   else if (e.key === "[") seek(starts[Math.max(0, sceneIndex(T) - (T - starts[sceneIndex(T)] < 1 ? 1 : 0))] + 0.01);
   else if (e.key === "d" || e.key === "в") openDetails();
+  else if (e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь") toggleMute();
 });
 
 // Масштаб сцены 1920×1080 под рамку.
@@ -1143,10 +1248,12 @@ function openDetails() {
   });
   gal.parentElement.hidden = d.g.length === 0;
   detailsEl.hidden = false;
+  syncAudioState();
   document.getElementById("d-close").focus();
 }
 function closeDetails() {
   detailsEl.hidden = true;
+  syncAudioState();
   if (resumeAfter) setPlaying(true);
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
@@ -1180,6 +1287,7 @@ S.forEach((s) => { const src = s.build.toString().match(/"(?:sf|con|staff)-[a-z0
 let warmDelay = 0;
 for (const name of warm) { setTimeout(() => { const i = new Image(); i.src = `shots/${name}.webp`; }, warmDelay); warmDelay += 40; }
 
+syncAudioState();
 render();
 requestAnimationFrame(loop);
 </script>
