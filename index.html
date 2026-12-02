@@ -1,0 +1,1187 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vezuvium — презентация</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Кинозал: тёмная сцена 16:9 на всю ширину, под ней пульт с главами. Один тёмный вид — осознанно. */
+:root {
+  --ink: #03122e;      /* фон платформы */
+  --ink-2: #0a1d45;
+  --night: #020a1c;
+  --fg: #f6f7fc;
+  --muted: #9aa8cc;
+  --line: rgba(246, 247, 252, 0.14);
+  --violet: #4f45e0;   /* акцент CTA */
+  --blue: #064cdc;     /* пик 1 */
+  --teal: #03adba;     /* пик 3 */
+  --ok: #34d399;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html { background: var(--night); }
+body {
+  background: var(--night);
+  color: var(--fg);
+  font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 28px;
+}
+.wrap { max-width: 1600px; margin: 0 auto; display: grid; gap: 14px; }
+
+/* ── сцена ── */
+#frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: 14px; background: var(--ink);
+  width: min(100%, calc((100vh - 170px) * 16 / 9)); min-width: min(100%, 320px); margin: 0 auto;
+}
+#frame:fullscreen { border-radius: 0; width: 100%; height: 100%; aspect-ratio: auto; background: #000; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: var(--ink); }
+.glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 100, 255, .55), rgba(3, 173, 186, .18) 60%, transparent); pointer-events: none; }
+.ambient { position: absolute; inset: -20%; filter: blur(90px); opacity: .55; pointer-events: none; }
+.ambient i { position: absolute; border-radius: 50%; width: 46%; height: 52%; }
+.ambient i:nth-child(1) { background: var(--blue); left: 2%; top: 8%; animation: drift 22s ease-in-out infinite alternate; }
+.ambient i:nth-child(2) { background: var(--violet); left: 34%; top: 40%; animation: drift 26s ease-in-out infinite alternate-reverse; }
+.ambient i:nth-child(3) { background: var(--teal); left: 60%; top: 4%; opacity: .7; animation: drift 30s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6%, 5%) scale(1.15); } }
+#layer { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; }
+#sweep { position: absolute; inset: 0 -40%; display: flex; pointer-events: none; z-index: 40; }
+#sweep b { flex: 1; transform: skewX(-16deg); }
+#sweep b:nth-child(1) { background: var(--blue); }
+#sweep b:nth-child(2) { background: var(--violet); flex: 1.4; }
+#sweep b:nth-child(3) { background: var(--teal); }
+#sweep b:nth-child(4) { background: var(--night); flex: 2.2; }
+
+.abs { position: absolute; }
+.tag { position: absolute; left: 80px; top: 54px; font: 500 20px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; gap: 16px; align-items: center; z-index: 30; }
+.tag b { color: var(--teal); font-weight: 500; }
+.h1 { font: 800 92px/1.02 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.h2 { font: 700 60px/1.08 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.lead { font: 500 30px/1.4 var(--body); color: var(--muted); }
+.w { display: inline-block; white-space: pre; will-change: transform, opacity; }
+.grad { background: linear-gradient(90deg, #6aa6ff, #8f86ff 45%, #3fe0e8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.cap { position: absolute; left: 80px; bottom: 64px; width: 760px; display: grid; gap: 10px; z-index: 30; }
+.cap .k { font: 500 18px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--teal); }
+.cap .t { font: 700 46px/1.1 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.cap .s { font: 500 24px/1.45 var(--body); color: var(--muted); max-width: 720px; }
+.cap.right { left: auto; right: 80px; width: 640px; }
+
+/* ── устройства ── */
+.phone, .laptop { position: absolute; transform-origin: 50% 50%; will-change: transform, opacity; }
+.phone, .laptop .lid { box-sizing: border-box; }
+.phone { border-radius: 14%/6.5%; background: #05070d; box-shadow: 0 40px 90px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .09); }
+.phone .scr { border-radius: 11%/5%; aspect-ratio: 393 / 852; }
+.laptop .lid { background: #0b0e16; padding: 1.8% 1.8% 2.4%; border-radius: 18px 18px 6px 6px; box-shadow: 0 40px 100px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .08); }
+.laptop .scr { aspect-ratio: 1440 / 900; border-radius: 4px; }
+.laptop .base { height: 26px; margin: 0 -6%; background: linear-gradient(#2a3042, #121521); border-radius: 0 0 20px 20px; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); }
+.scr { position: relative; overflow: hidden; background: #fff; }
+.scr img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; opacity: 0; will-change: transform, opacity; }
+.cursor { position: absolute; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.cursor svg { position: absolute; left: -4px; top: -2px; width: 34px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+.cursor i { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; border: 4px solid var(--violet); opacity: 0; }
+
+.chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 999px; background: rgba(246, 247, 252, .08); border: 1px solid var(--line); font: 600 24px/1 var(--body); white-space: nowrap; }
+.chip.on { background: var(--violet); border-color: transparent; }
+.chip em { font-style: normal; font-family: var(--mono); font-size: 18px; color: var(--teal); }
+.chip.on em { color: #fff; }
+.card { background: rgba(10, 29, 69, .82); border: 1px solid var(--line); border-radius: 22px; padding: 28px 32px; backdrop-filter: blur(10px); }
+.num { font: 800 150px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.steps { display: grid; gap: 14px; }
+.step { display: grid; grid-template-columns: 64px 1fr; gap: 20px; align-items: start; padding: 18px 24px; border-radius: 20px; border: 1px solid transparent; }
+.step .n { font: 700 26px/52px var(--display); width: 52px; height: 52px; border-radius: 50%; text-align: center; background: rgba(246, 247, 252, .08); color: var(--muted); }
+.step .tt { font: 700 32px/1.2 var(--display); }
+.step .dd { font: 500 22px/1.4 var(--body); color: var(--muted); margin-top: 6px; }
+.step.on { background: rgba(79, 69, 224, .22); border-color: rgba(143, 134, 255, .45); }
+.step.on .n { background: var(--violet); color: #fff; }
+.ticket { position: absolute; width: 300px; padding: 20px 24px; border-radius: 18px; background: #fff; color: #03122e; box-shadow: 0 30px 70px rgba(0, 0, 0, .45); z-index: 20; }
+.ticket b { display: block; font: 700 24px/1.2 var(--display); }
+.ticket span { font: 600 20px/1.5 var(--body); color: #4b5b80; }
+.ring { position: absolute; border-radius: 50%; border: 5px solid var(--teal); pointer-events: none; }
+svg text { font-family: var(--body); }
+
+/* ── пульт ── */
+.bar { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 14px; align-items: center; }
+button { font: 600 15px/1 var(--body); color: var(--fg); background: rgba(246, 247, 252, .08); border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px; cursor: pointer; }
+button:hover { background: rgba(246, 247, 252, .14); }
+button:focus-visible, .chap:focus-visible, #scrub:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+button.primary { background: var(--violet); border-color: transparent; }
+#time { font: 500 14px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 96px; }
+#scrub { position: relative; height: 34px; cursor: pointer; touch-action: none; }
+#scrub .track { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 3px; background: rgba(246, 247, 252, .14); }
+#scrub .fill { position: absolute; left: 0; top: 14px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blue), var(--violet), var(--teal)); }
+#scrub .tick { position: absolute; top: 10px; width: 2px; height: 14px; background: rgba(246, 247, 252, .35); }
+.chapters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chap { font: 500 13px/1 var(--body); padding: 9px 12px; border-radius: 999px; color: var(--muted); }
+.chap.on { color: var(--fg); background: rgba(79, 69, 224, .35); border-color: rgba(143, 134, 255, .55); }
+#play-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(2, 10, 28, .35); z-index: 60; border: 0; border-radius: 0; }
+#play-overlay span { display: grid; place-items: center; gap: clamp(8px, 1.4vw, 14px); font: 700 clamp(13px, 1.8vw, 22px)/1 var(--display); }
+#play-overlay svg { width: clamp(44px, 8vw, 112px); height: clamp(44px, 8vw, 112px); }
+#details-btn-stage { position: absolute; right: 40px; top: 34px; z-index: 50; font-size: 24px; padding: 16px 26px; border-radius: 14px; background: rgba(3, 18, 46, .6); }
+
+/* ── «Подробнее» ── */
+#details { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(2, 10, 28, .78); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#details .panel { width: min(1100px, 100%); max-height: 100%; overflow: auto; background: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: grid; gap: 18px; }
+#details header { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+#details h2 { font: 700 30px/1.15 var(--display); margin: 0; text-wrap: balance; }
+#details .kick { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 10px; }
+#details p, #details li { font: 500 17px/1.6 var(--body); color: #d5dbee; max-width: 72ch; margin: 0; }
+#details ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+#details .text { display: grid; gap: 12px; min-width: 0; }
+#details .callout { border-left: 3px solid var(--teal); padding: 12px 16px; background: rgba(3, 173, 186, .08); border-radius: 0 10px 10px 0; }
+.gal-wrap { display: grid; gap: 10px; min-width: 0; }
+.gal { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; min-width: 0; }
+.gal figure { flex: 0 0 auto; scroll-snap-align: start; margin: 0; display: grid; gap: 8px; }
+.gal img { height: 360px; width: auto; max-width: none; border-radius: 10px; border: 1px solid var(--line); background: #fff; object-fit: cover; object-position: top; }
+.gal img.wide { width: 576px; }
+.gal img.tall { width: 166px; }
+.gal figcaption { font: 500 13px/1.3 var(--body); color: var(--muted); max-width: 576px; }
+.gal-nav { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 720px) {
+  .bar { grid-template-columns: auto auto 1fr; }
+  .bar .opt { display: none; }
+  .gal img { height: 260px; }
+  .gal img.wide { width: 416px; }
+  .gal img.tall { width: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .ambient i { animation: none; } }
+</style>
+
+<div class="wrap">
+  <div id="frame">
+    <div id="stage">
+      <div class="ambient"><i></i><i></i><i></i></div>
+      <div id="layer"></div>
+      <div id="sweep" hidden><b></b><b></b><b></b><b></b></div>
+      <button id="details-btn-stage" type="button">Подробнее</button>
+    </div>
+    <button id="play-overlay" type="button" aria-label="Смотреть презентацию">
+      <span><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="54" fill="#4f45e0"/><path d="M45 34 L80 56 L45 78 Z" fill="#fff"/></svg>Смотреть · 4:33</span>
+    </button>
+  </div>
+
+  <div class="bar">
+    <button id="play" type="button" class="primary" aria-label="Смотреть">▶</button>
+    <span id="time">0:00 / 0:00</span>
+    <div id="scrub" role="slider" tabindex="0" aria-label="Позиция просмотра" aria-valuemin="0"><div class="track"></div><div class="fill"></div></div>
+    <button id="details-btn" type="button" class="opt">Подробнее</button>
+    <button id="fs" type="button" class="opt" aria-label="Во весь экран">⛶</button>
+  </div>
+  <nav class="chapters" id="chapters" aria-label="Главы"></nav>
+</div>
+
+<div id="details" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <div class="panel">
+    <header>
+      <div><div class="kick" id="d-kick"></div><h2 id="d-title"></h2></div>
+      <button id="d-close" type="button">Закрыть</button>
+    </header>
+    <div class="text" id="d-text"></div>
+    <div class="gal-wrap">
+      <div class="gal" id="d-gal" tabindex="0" aria-label="Кадры главы"></div>
+      <div class="gal-nav"><button id="g-prev" type="button">← Назад</button><button id="g-next" type="button">Вперёд →</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const DIMS = {"con-floriana-menu-d":[1600,1000],"con-floriana-orders-d":[1600,1000],"con-floriana-settings-brand-d":[1600,1000],"con-iiko-branch-pos-d":[1600,1000],"con-iiko-order-d":[1600,1000],"con-iiko-settings-d":[1600,1268],"con-landing-d":[1600,5576],"con-landing-m":[786,12000],"con-login-d":[1600,1000],"con-mario-billing-d":[1600,1157],"con-mario-branch-d":[1600,1059],"con-mario-branches-d":[1600,1000],"con-mario-category-d":[1600,1000],"con-mario-customer-d":[1600,1000],"con-mario-customers-d":[1600,1000],"con-mario-dish-d":[1600,1191],"con-mario-kit-d":[1600,1137],"con-mario-menu-d":[1600,1000],"con-mario-order-d":[1600,1000],"con-mario-orders-d":[1600,1000],"con-mario-orders-m":[786,1704],"con-mario-promocode-d":[1600,1000],"con-mario-promocodes-d":[1600,1000],"con-mario-settings-about-d":[1600,1000],"con-mario-settings-brand-d":[1600,1000],"con-mario-settings-kit-d":[1600,1000],"con-mario-settings-plan-d":[1600,1000],"con-mario-settings-pos-d":[1600,1000],"con-mario-settings-requisites-d":[1600,1000],"con-mario-settings-storefront-d":[1600,1051],"con-mario-staff-d":[1600,1000],"con-mario-staff-member-d":[1600,1000],"con-mario-zones-d":[1600,1000],"con-onboarding-d":[1600,1000],"con-platform-invoices-d":[1600,1000],"con-platform-plans-d":[1600,1000],"con-platform-tenant-d":[1600,1000],"con-platform-tenants-d":[1600,1000],"con-register-d":[1600,1000],"con-requisites-d":[1600,1000],"con-suspended-d":[1600,1000],"con-tokio-menu-d":[1600,1000],"con-tokio-orders-d":[1600,1000],"con-tokio-settings-brand-d":[1600,1000],"con-zever-menu-d":[1600,1000],"sf-floriana-d-about":[1600,1140],"sf-floriana-d-cart":[1600,1000],"sf-floriana-d-checkout":[1600,1000],"sf-floriana-d-contacts":[1600,1440],"sf-floriana-d-delivery":[1600,1927],"sf-floriana-d-dish":[1600,1000],"sf-floriana-d-home":[1600,1927],"sf-floriana-d-menu":[1600,1271],"sf-floriana-d-order":[1600,1000],"sf-floriana-d-profile":[1600,1000],"sf-floriana-d-promos":[1600,1000],"sf-floriana-m-about":[786,2752],"sf-floriana-m-cart":[786,1704],"sf-floriana-m-checkout":[786,1704],"sf-floriana-m-contacts":[786,4458],"sf-floriana-m-delivery":[786,5234],"sf-floriana-m-dish":[786,1704],"sf-floriana-m-home":[786,3808],"sf-floriana-m-menu":[786,1906],"sf-floriana-m-order":[786,1704],"sf-floriana-m-profile":[786,1704],"sf-floriana-m-promos":[786,1704],"sf-mario-d-about":[1600,1044],"sf-mario-d-cart":[1600,1000],"sf-mario-d-checkout":[1600,1000],"sf-mario-d-contacts":[1600,1342],"sf-mario-d-delivery":[1600,1813],"sf-mario-d-dish":[1600,1000],"sf-mario-d-home":[1600,1534],"sf-mario-d-menu":[1600,1250],"sf-mario-d-order":[1600,1000],"sf-mario-d-profile":[1600,1000],"sf-mario-d-promos":[1600,1000],"sf-mario-m-about":[786,2536],"sf-mario-m-cart":[786,1704],"sf-mario-m-checkout":[786,1704],"sf-mario-m-contacts":[786,4230],"sf-mario-m-delivery":[786,4972],"sf-mario-m-dish":[786,1704],"sf-mario-m-home":[786,3056],"sf-mario-m-menu":[786,2946],"sf-mario-m-order":[786,1704],"sf-mario-m-profile":[786,1704],"sf-mario-m-promos":[786,1704],"sf-tokio-d-about":[1600,1044],"sf-tokio-d-cart":[1600,1000],"sf-tokio-d-checkout":[1600,1000],"sf-tokio-d-contacts":[1600,1342],"sf-tokio-d-delivery":[1600,1813],"sf-tokio-d-dish":[1600,1000],"sf-tokio-d-home":[1600,1532],"sf-tokio-d-menu":[1600,1248],"sf-tokio-d-order":[1600,1000],"sf-tokio-d-profile":[1600,1000],"sf-tokio-d-promos":[1600,1000],"sf-tokio-m-about":[786,2448],"sf-tokio-m-cart":[786,1704],"sf-tokio-m-checkout":[786,1704],"sf-tokio-m-contacts":[786,4190],"sf-tokio-m-delivery":[786,4972],"sf-tokio-m-dish":[786,1704],"sf-tokio-m-home":[786,2696],"sf-tokio-m-menu":[786,2030],"sf-tokio-m-order":[786,1704],"sf-tokio-m-profile":[786,1704],"sf-tokio-m-promos":[786,1704],"sf-zever-m-menu":[786,1704],"staff-floriana-m-login":[786,1704],"staff-floriana-m-order":[786,1704],"staff-floriana-m-orders":[786,1704],"staff-mario-m-login":[786,1704],"staff-mario-m-order":[786,1704],"staff-mario-m-orders":[786,1704],"staff-tokio-m-login":[786,1704],"staff-tokio-m-order":[786,1704],"staff-tokio-m-orders":[786,1704]};
+
+// ───────── математика времени ─────────
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, x) => a + (b - a) * x;
+/** Ключи [[t, v], …] с плавным переходом между ними. */
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i += 1) {
+    if (t <= keys[i][0]) {
+      const [t0, v0] = keys[i - 1];
+      const [t1, v1] = keys[i];
+      return lerp(v0, v1, ease((t - t0) / (t1 - t0)));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/** Окно видимости: плавно входит в a, плавно уходит в b. */
+const win = (t, a, b, f = 0.45) => Math.min(a <= 0 ? 1 : seg(t, a - f / 2, a + f / 2), seg(t, b + f / 2, b - f / 2));
+const rub = (n) => Math.round(n).toLocaleString("ru-RU");
+
+// ───────── сборка DOM ─────────
+function el(tag, cls, html, parent) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (html != null) node.innerHTML = html;
+  if (parent) parent.appendChild(node);
+  return node;
+}
+function at(node, x, y, w) {
+  node.style.left = `${x}px`;
+  node.style.top = `${y}px`;
+  if (w != null) node.style.width = `${w}px`;
+  return node;
+}
+/** Слова по отдельности: для кинетической типографики. */
+function words(node, text) {
+  node.innerHTML = "";
+  return text.split(/(\s+)/).filter(Boolean).map((part) => el("span", "w", part.replace(/&/g, "&amp;").replace(/</g, "&lt;"), node));
+}
+function reveal(spans, p, rise = 40) {
+  const n = spans.length;
+  spans.forEach((s, i) => {
+    const x = easeOut(clamp(p * (n + 2) - i));
+    s.style.opacity = x;
+    s.style.transform = `translateY(${(1 - x) * rise}px)`;
+  });
+}
+function fade(node, a, dy = 0) {
+  node.style.opacity = a;
+  node.style.transform = dy ? `translateY(${dy}px)` : "";
+  node.style.visibility = a <= 0.001 ? "hidden" : "visible";
+}
+
+/** Устройство с экраном: `show([[кадр, прозрачность, прокрутка 0…1], …])`. */
+function device(kind, parent, x, y, w) {
+  const root = at(el("div", kind, null, parent), x, y, w);
+  if (kind === "phone") root.style.padding = `${w * 0.028}px`;
+  const holder = kind === "laptop" ? el("div", "lid", null, root) : root;
+  const scr = el("div", "scr", null, holder);
+  if (kind === "laptop") el("div", "base", null, root);
+  const scrW = kind === "phone" ? w * 0.944 : w * 0.964;
+  const scrH = kind === "phone" ? (scrW * 852) / 393 : (scrW * 900) / 1440;
+  const imgs = new Map();
+  const img = (name) => {
+    if (!imgs.has(name)) {
+      const i = el("img", null, null, scr);
+      i.src = `shots/${name}.webp`;
+      i.alt = "";
+      i.decoding = "async";
+      imgs.set(name, i);
+    }
+    return imgs.get(name);
+  };
+  return {
+    root, scr, scrW, scrH,
+    show(list) {
+      const seen = new Set();
+      for (const [name, a, p = 0] of list) {
+        if (a <= 0.001) continue;
+        const i = img(name);
+        seen.add(name);
+        const d = DIMS[name] || [1, 1];
+        const over = Math.max(0, (scrW * d[1]) / d[0] - scrH);
+        i.style.opacity = a;
+        i.style.transform = `translateY(${-over * p}px)`;
+      }
+      for (const [name, i] of imgs) if (!seen.has(name)) i.style.opacity = 0;
+    },
+    preload(names) { names.forEach(img); },
+    pose(a = 1, s = 1, dx = 0, dy = 0, rot = 0) {
+      root.style.opacity = a;
+      root.style.visibility = a <= 0.001 ? "hidden" : "visible";
+      root.style.transform = `translate(${dx}px, ${dy}px) scale(${s}) rotate(${rot}deg)`;
+    },
+    zoom(s, ox, oy) {
+      root.style.transformOrigin = `${ox * 100}% ${oy * 100}%`;
+      root.style.transform = `scale(${s})`;
+    },
+  };
+}
+/** Кадры по очереди: [[кадр, начало, конец, прокрутка от, до]]. */
+function track(t, items) {
+  return items.map(([name, a, b, p0 = 0, p1 = 0]) => [name, win(t, a, b, 0.5), lerp(p0, p1, ease(seg(t, a, b)))]);
+}
+function cursor(scr) {
+  const c = el("div", "cursor", '<i></i><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 16 L20 16 Z" fill="#fff" stroke="#03122e" stroke-width="2" stroke-linejoin="round"/></svg>', scr);
+  const ring = c.querySelector("i");
+  return (x, y, a, click = 0) => {
+    c.style.left = `${x}px`;
+    c.style.top = `${y}px`;
+    c.style.opacity = a;
+    const k = click > 0 && click < 1 ? click : 0;
+    ring.style.opacity = k ? 1 - k : 0;
+    ring.style.transform = `scale(${0.4 + k * 1.2})`;
+  };
+}
+/** Подпись внизу: [[начало, конец, кикер, заголовок, пояснение]]. */
+function captions(parent, items, cls = "") {
+  const nodes = items.map(([a, b, k, t, s]) => {
+    const box = el("div", `cap ${cls}`, null, parent);
+    const kk = el("div", "k", k, box);
+    const tt = el("div", "t", null, box);
+    const spans = words(tt, t);
+    const ss = el("div", "s", s || "", box);
+    return { a, b, box, kk, spans, ss };
+  });
+  return (t) => nodes.forEach(({ a, b, box, spans, ss }) => {
+    const v = win(t, a, b, 0.5);
+    box.style.opacity = v;
+    box.style.visibility = v <= 0.001 ? "hidden" : "visible";
+    reveal(spans, seg(t, a, a + 1.1));
+    ss.style.opacity = seg(t, a + 0.5, a + 1.2);
+  });
+}
+function chapterTag(parent, n, title) {
+  el("div", "tag", `<b>${String(n).padStart(2, "0")}</b><span>${title}</span>`, parent);
+}
+
+// ───────── сцены ─────────
+const S = [];
+const scene = (id, title, dur, build) => S.push({ id, title, dur, build });
+
+scene("intro", "Vezuvium", 9, (r) => {
+  const glow = at(el("div", "glow", null, r), 660, 60, 600);
+  glow.style.height = "420px";
+  const mark = at(el("img", "abs", null, r), 810, 190, 300);
+  mark.src = "mark.png";
+  mark.alt = "";
+  mark.style.mixBlendMode = "lighten";
+  const word = at(el("div", "abs h1", "VEZUVIUM", r), 0, 380, 1920);
+  word.style.textAlign = "center";
+  word.style.fontSize = "120px";
+  const tag = at(el("div", "abs h2", null, r), 0, 580, 1920);
+  tag.style.textAlign = "center";
+  const t1 = words(tag, "Ваш бренд. Ваши заказы. Ваши клиенты.");
+  const sub = at(el("div", "abs lead", "Свой канал заказов для ресторанов, кафе и цветочных магазинов: витрина под брендом заведения, консоль владельца и кухня", r), 360, 720, 1200);
+  sub.style.textAlign = "center";
+  return (t) => {
+    const m = seg(t, 0, 1.6);
+    mark.style.opacity = m;
+    mark.style.transform = `scale(${lerp(0.6, 1, easeOut(m))}) translateY(${kf(t, [[0, 0], [9, -12]])}px)`;
+    glow.style.opacity = m;
+    glow.style.transform = `scale(${lerp(0.5, 1, easeOut(m))})`;
+    word.style.opacity = seg(t, 0.8, 2);
+    word.style.letterSpacing = `${kf(t, [[0.8, 0.5], [3, 0.16]])}em`;
+    reveal(t1, seg(t, 2.6, 5));
+    fade(sub, seg(t, 5.2, 6.2), (1 - seg(t, 5.2, 6.2)) * 20);
+  };
+});
+
+scene("problem", "Зачем свой канал", 13, (r) => {
+  chapterTag(r, 1, "Зачем свой канал");
+  const a = at(el("div", "abs h2", null, r), 120, 170, 1100);
+  const aw = words(a, "Заказ через агрегатор — это комиссия с каждого чека");
+  const box = at(el("div", "abs", null, r), 120, 400, 1000);
+  const n = el("div", "num grad", "0 ₽", box);
+  const n2 = el("div", "lead", "в месяц уходит агрегатору при 1 500 ₽ × 300 заказов × 25 %", box);
+  const card = at(el("div", "abs card", `
+    <div class="lead" style="color:var(--teal);font-family:var(--mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase">Свой канал на Vezuvium</div>
+    <div class="h2" style="font-size:54px;margin:18px 0 10px">2 000 ₽ / мес</div>
+    <div class="lead" style="color:var(--fg)">+ 1,9 % с выданного заказа, после 200 заказов — 0,9 %</div>
+    <div class="lead" style="margin-top:22px;font-size:22px">Пример из калькулятора на лендинге при тех же вводных. Не гарантия оборота.</div>`, r), 1180, 420, 620);
+  return (t) => {
+    reveal(aw, seg(t, 0.3, 2.2));
+    const c = seg(t, 2.6, 6);
+    fade(box, seg(t, 2.4, 3));
+    n.textContent = `${rub(112500 * easeOut(c))} ₽`;
+    n2.style.opacity = seg(t, 4.5, 5.5);
+    fade(card, seg(t, 7, 8), (1 - seg(t, 7, 8)) * 40);
+  };
+});
+
+scene("landing", "Лендинг", 13, (r) => {
+  chapterTag(r, 2, "Лендинг платформы");
+  const lap = device("laptop", r, 90, 120, 1080);
+  const ph = device("phone", r, 1330, 130, 330);
+  const cap = captions(r, [[1, 13, "Лендинг", "Владелец сам считает выгоду и регистрируется", "Калькулятор комиссии, три сценария переноса заказов, 14 дней бесплатно"]]);
+  r.querySelector(".cap").style.bottom = "40px";
+  r.querySelector(".cap").style.width = "1160px";
+  r.querySelector(".cap").style.left = "90px";
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8), lerp(0.94, 1, easeOut(seg(t, 0, 1))));
+    ph.pose(seg(t, 0.4, 1.2), 1, 0, (1 - easeOut(seg(t, 0.4, 1.4))) * 60);
+    lap.show([["con-landing-d", 1, kf(t, [[1.5, 0], [12.5, 0.78]])]]);
+    ph.show([["con-landing-m", 1, kf(t, [[2, 0], [12.5, 0.55]])]]);
+    cap(t);
+  };
+});
+
+scene("start", "Запуск", 14, (r) => {
+  chapterTag(r, 3, "Запуск без разработчиков");
+  const lap = device("laptop", r, 100, 130, 1080);
+  const list = at(el("div", "abs steps", null, r), 1260, 200, 580);
+  const items = [
+    ["Регистрация по телефону", "Тенант в демо-режиме, 14 дней"],
+    ["Мастер настройки", "Вид заказов, скин, филиал, первое блюдо"],
+    ["Kit для старта", "Ссылка на витрину и QR для кассы"],
+  ].map(([tt, dd], i) => el("div", "step", `<div class="n">${i + 1}</div><div><div class="tt">${tt}</div><div class="dd">${dd}</div></div>`, list));
+  const stamp = at(el("div", "abs chip on", "Витрина готова принимать заказы", r), 1260, 760);
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8));
+    lap.show(track(t, [["con-register-d", 0, 4.6], ["con-onboarding-d", 4.6, 9.3], ["con-mario-kit-d", 9.3, 14, 0, 0.35]]));
+    items.forEach((node, i) => {
+      node.classList.toggle("on", t >= [0, 4.6, 9.3][i] && t < [4.6, 9.3, 99][i]);
+      fade(node, seg(t, 0.4 + i * 0.35, 1 + i * 0.35));
+    });
+    fade(stamp, seg(t, 10.5, 11.2), (1 - seg(t, 10.5, 11.2)) * 20);
+  };
+});
+
+scene("skins", "Три бизнеса", 20, (r) => {
+  chapterTag(r, 4, "Один движок — три бизнеса");
+  const head = at(el("div", "abs h2", null, r), 0, 110, 1920);
+  head.style.textAlign = "center";
+  const hw = words(head, "Пиццерия, суши-бар и цветочный магазин на одной платформе");
+  const keys = ["mario", "tokio", "floriana"];
+  const labels = ["Марио · пиццерия", "Токио · суши-бар", "Флориана · цветы"];
+  const phones = keys.map((k, i) => device("phone", r, 390 + i * 420, 250, 300));
+  const lbl = labels.map((l, i) => {
+    const node = at(el("div", "abs chip", l, r), 390 + i * 420, 935);
+    node.style.width = "300px";
+    node.style.justifyContent = "center";
+    return node;
+  });
+  const note = at(el("div", "abs card", '<div class="lead" style="color:var(--fg);font-size:26px">Скин — пакет дизайна: цвета, шрифты, графика и словарь. «Блюдо» становится «букетом», «меню» — «каталогом».</div>', r), 1460, 430, 400);
+  return (t) => {
+    reveal(hw, seg(t, 0.6, 2.2));
+    phones.forEach((p, i) => {
+      const k = keys[i];
+      const inn = easeOut(seg(t, 0.2 + i * 0.25, 1.4 + i * 0.25));
+      const shift = kf(t, [[15.2, 0], [16.2, -330]]);
+      p.pose(inn, 1, shift, (1 - inn) * 120);
+      p.show(track(t, [[`sf-${k}-m-home`, 0, 10.5, 0, 0.42], [`sf-${k}-m-menu`, 10.5, 20, 0, 0.3]]));
+      lbl[i].style.opacity = inn;
+      lbl[i].style.transform = `translateX(${shift}px)`;
+    });
+    fade(note, seg(t, 16.2, 17));
+  };
+});
+
+scene("guest", "Путь гостя", 42, (r) => {
+  chapterTag(r, 5, "Путь гостя");
+  const ph = device("phone", r, 330, 92, 400);
+  const pointer = cursor(ph.scr);
+  const steps = [
+    [0, "Главная", "Акции, популярное и выбор филиала"],
+    [6, "Меню", "Категории, фото, цены сразу видны"],
+    [13, "Карточка", "Размер и добавки меняют цену сразу"],
+    [20, "Корзина", "Промокод «ПЕРВЫЙ» даёт −10 % на первый заказ"],
+    [26, "Оформление", "Доставка или самовывоз, адрес из книжки"],
+    [33, "Заказ", "Статус в реальном времени: принят, готовится, в пути"],
+  ];
+  const list = at(el("div", "abs steps", null, r), 960, 150, 840);
+  const nodes = steps.map(([, tt, dd], i) => el("div", "step", `<div class="n">${i + 1}</div><div><div class="tt">${tt}</div><div class="dd">${dd}</div></div>`, list));
+  const W = ph.scrW;
+  const H = ph.scrH;
+  return (t) => {
+    ph.pose(seg(t, 0, 0.8), 1, 0, (1 - easeOut(seg(t, 0, 1))) * 60);
+    ph.show(track(t, [
+      ["sf-mario-m-home", 0, 6, 0, 0.22],
+      ["sf-mario-m-menu", 6, 13, 0, 0.32],
+      ["sf-mario-m-dish", 13, 20],
+      ["sf-mario-m-cart", 20, 26],
+      ["sf-mario-m-checkout", 26, 33],
+      ["sf-mario-m-order", 33, 42],
+    ]));
+    const z = Math.max(kf(t, [[15, 1], [16.2, 1.32], [19, 1.32], [19.8, 1]]), kf(t, [[35, 1], [36.2, 1.28], [41, 1.28]]));
+    const oy = t < 25 ? 0.68 : 0.52;
+    ph.root.style.transformOrigin = `50% ${oy * 100}%`;
+    ph.root.style.transform += ` scale(${z})`;
+    // Курсор: тап по пицце, по размеру, по «Оформить», по «Подтвердить».
+    const cx = kf(t, [[9.5, 0.7], [11.2, 0.3], [14.5, 0.3], [15.6, 0.84], [22, 0.84], [23.5, 0.5], [29, 0.5], [30.6, 0.72]]);
+    const cy = kf(t, [[9.5, 0.85], [11.2, 0.42], [14.5, 0.42], [15.6, 0.665], [22, 0.665], [23.5, 0.885], [29, 0.885], [30.6, 0.928]]);
+    const visible = win(t, 9.3, 32, 0.4);
+    const click = Math.max(seg(t, 11.4, 12.2), seg(t, 15.8, 16.6), seg(t, 23.7, 24.5), seg(t, 30.8, 31.6));
+    pointer(cx * W, cy * H, visible, click < 1 ? click : 0);
+    nodes.forEach((node, i) => {
+      const a = steps[i][0];
+      const b = i + 1 < steps.length ? steps[i + 1][0] : 99;
+      node.classList.toggle("on", t >= a && t < b);
+      node.style.opacity = t >= a ? 1 : 0.45;
+    });
+  };
+});
+
+scene("desktop", "Витрина на компьютере", 14, (r) => {
+  chapterTag(r, 6, "Та же витрина на компьютере");
+  const lap = device("laptop", r, 300, 100, 1320);
+  const cap = captions(r, [
+    [0.6, 4.6, "Флориана", "Каталог букетов", "Тот же движок, другой скин и словарь"],
+    [4.6, 9.2, "Токио", "Меню суши-бара", "Адаптивная вёрстка без отдельной версии сайта"],
+    [9.2, 14, "Марио", "Доставка и зоны на карте", "Стоимость и время доставки по зонам филиала"],
+  ], "right");
+  r.querySelectorAll(".cap").forEach((c) => { c.style.width = "430px"; c.style.right = "36px"; c.style.bottom = "150px"; });
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8), lerp(0.95, 1, easeOut(seg(t, 0, 1))), -220);
+    lap.show(track(t, [["sf-floriana-d-home", 0, 4.6, 0, 0.25], ["sf-tokio-d-menu", 4.6, 9.2, 0, 0.15], ["sf-mario-d-delivery", 9.2, 14, 0, 0.12]]));
+    cap(t);
+  };
+});
+
+scene("kitchen", "Кухня", 24, (r) => {
+  chapterTag(r, 7, "Заказ на кухне");
+  const ph = device("phone", r, 110, 170, 320);
+  const lap = device("laptop", r, 700, 210, 1080);
+  const ticket = el("div", "ticket", "<b>Новый заказ</b><span>Доставка · 3 020 ₽ · 3 позиции</span>", r);
+  const rings = [0, 1, 2].map(() => el("div", "ring", null, r));
+  const flow = at(el("div", "abs", null, r), 700, 975, 1080);
+  flow.style.display = "flex";
+  flow.style.gap = "14px";
+  const states = ["Новый", "Готовится", "Готов", "В пути", "Выдан"].map((s) => el("div", "chip", s, flow));
+  const cap = captions(r, [
+    [0.4, 4.2, "Гость", "Подтверждает заказ", ""],
+    [7, 13, "Консоль", "Заказ появляется со звуком", "Сигнал повторяется каждые 10 секунд, пока заказ не взяли"],
+    [13, 24, "Кухня", "Готовят, назначают курьера, отдают", "Гость видит каждый шаг у себя в телефоне"],
+  ]);
+  r.querySelectorAll(".cap").forEach((c) => { c.style.left = "auto"; c.style.right = "260px"; c.style.top = "36px"; c.style.bottom = "auto"; c.style.width = "1100px"; c.style.textAlign = "right"; c.style.gap = "4px"; c.querySelector(".t").style.fontSize = "40px"; });
+  return (t) => {
+    ph.pose(seg(t, 0, 0.8));
+    lap.pose(seg(t, 0.2, 1));
+    ph.show(track(t, [["sf-mario-m-checkout", 0, 15], ["sf-mario-m-order", 15, 24]]));
+    lap.show(track(t, [["con-mario-orders-d", 0, 13.5], ["con-mario-order-d", 13.5, 24]]));
+    // Полёт заказа по дуге с телефона в консоль.
+    const f = seg(t, 4, 6.8);
+    const e = ease(f);
+    const x0 = 160, y0 = 760, x1 = 900, y1 = 330;
+    const x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * 560 + e * e * x1;
+    const y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * 40 + e * e * y1;
+    ticket.style.left = `${x}px`;
+    ticket.style.top = `${y}px`;
+    ticket.style.opacity = win(t, 4, 7.2, 0.5);
+    ticket.style.transform = `scale(${lerp(1, 0.7, e)}) rotate(${Math.sin(e * Math.PI) * -8}deg)`;
+    rings.forEach((ring, i) => {
+      const k = ((t - 7 - i * 0.7) % 2.1) / 2.1;
+      const on = t > 7 + i * 0.7 && t < 13;
+      ring.style.left = `${1000 - 60 - k * 140}px`;
+      ring.style.top = `${350 - 60 - k * 140}px`;
+      ring.style.width = ring.style.height = `${120 + k * 280}px`;
+      ring.style.opacity = on ? (1 - k) * 0.9 : 0;
+    });
+    const stage = t < 13 ? 0 : Math.min(4, Math.floor((t - 13) / 2));
+    states.forEach((node, i) => node.classList.toggle("on", i === stage));
+    flow.style.opacity = seg(t, 1, 1.8);
+    cap(t);
+  };
+});
+
+scene("staff", "Сборщик и курьер", 11, (r) => {
+  chapterTag(r, 8, "Сотрудники с телефона");
+  const keys = ["mario", "tokio", "floriana"];
+  const phones = keys.map((k, i) => device("phone", r, 180 + i * 380, 190, 300));
+  const cap = captions(r, [[0.6, 11, "Staff PWA", "Сборщик и курьер работают с телефона", "Очередь филиала, «Взять», «Готов», «В пути» — на том же адресе, что и витрина"]], "right");
+  r.querySelector(".cap").style.width = "560px";
+  r.querySelector(".cap").style.bottom = "340px";
+  return (t) => {
+    phones.forEach((p, i) => {
+      const inn = easeOut(seg(t, i * 0.25, 1 + i * 0.25));
+      p.pose(inn, 1, 0, (1 - inn) * 100);
+      p.show(track(t, [[`staff-${keys[i]}-m-orders`, 0, i === 0 ? 5.5 : 11], [`staff-${keys[i]}-m-order`, i === 0 ? 5.5 : 99, 11]]));
+    });
+    cap(t);
+  };
+});
+
+scene("menu", "Меню и масштаб", 20, (r) => {
+  chapterTag(r, 9, "Меню и масштаб");
+  const lap = device("laptop", r, 100, 120, 1060);
+  const ph = device("phone", r, 1340, 140, 320);
+  const nums = at(el("div", "abs", null, r), 1240, 250, 620);
+  const big = el("div", "num grad", "0", nums);
+  big.style.fontSize = "128px";
+  const bl = el("div", "lead", "позиций в меню нагрузочного тенанта", nums);
+  const big2 = el("div", "num", "0", nums);
+  big2.style.fontSize = "100px";
+  big2.style.marginTop = "30px";
+  const bl2 = el("div", "lead", "категорий до трёх уровней вложенности", nums);
+  const cap = captions(r, [[0.6, 9.6, "Консоль", "Меню как в кассе", "Категории, размеры, группы добавок с минимумом и максимумом, «Хит», доступность по филиалам"]]);
+  r.querySelector(".cap").style.width = "1200px";
+  r.querySelector(".cap").style.left = "100px";
+  r.querySelector(".cap").style.bottom = "34px";
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8));
+    lap.show(track(t, [["con-mario-menu-d", 0, 5], ["con-mario-dish-d", 5, 10, 0, 0.5], ["con-zever-menu-d", 10, 20]]));
+    ph.pose(win(t, 1, 9.6, 0.6));
+    ph.show([["sf-mario-m-dish", 1]]);
+    const c = easeOut(seg(t, 10.8, 14));
+    fade(nums, win(t, 10.5, 20, 0.6));
+    big.textContent = rub(10000 * c);
+    big2.textContent = rub(201 * easeOut(seg(t, 12, 15)));
+    bl.style.opacity = seg(t, 12, 13);
+    bl2.style.opacity = seg(t, 14, 15);
+    cap(t);
+  };
+});
+
+scene("zones", "Зоны доставки", 10, (r) => {
+  chapterTag(r, 10, "Зоны доставки");
+  const lap = device("laptop", r, 100, 110, 1080);
+  const cards = [
+    ["Центр", "149 ₽ · бесплатно от 1 500 ₽ · 35 мин"],
+    ["Расширенная", "299 ₽ · бесплатно от 3 000 ₽ · 60 мин"],
+    ["Сокол", "149 ₽ · бесплатно от 1 500 ₽ · 40 мин"],
+  ].map(([n, d], i) => at(el("div", "abs card", `<div class="h2" style="font-size:34px">${n}</div><div class="lead" style="font-size:22px;margin-top:8px">${d}</div>`, r), 1380, 230 + i * 190, 440));
+  const cap = captions(r, [[0.6, 10, "Филиал", "Зона — многоугольник на карте", "Своя цена, порог бесплатной доставки и время. Адрес вне зон — доставки нет"]]);
+  r.querySelector(".cap").style.width = "1240px";
+  r.querySelector(".cap").style.bottom = "30px";
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8));
+    lap.show([["sf-mario-d-delivery", 1, kf(t, [[0, 0], [3, 0.06]])]]);
+    lap.zoom(kf(t, [[2.5, 1], [5, 1.1], [9, 1.1]]), 0.35, 0);
+    cards.forEach((c, i) => fade(c, seg(t, 3 + i * 0.5, 3.7 + i * 0.5), (1 - seg(t, 3 + i * 0.5, 3.7 + i * 0.5)) * 30));
+    cap(t);
+  };
+});
+
+scene("promos", "Промокоды и гости", 11, (r) => {
+  chapterTag(r, 11, "Промокоды и гости");
+  const lap = device("laptop", r, 80, 130, 1020);
+  const ph = device("phone", r, 1150, 150, 300);
+  const codes = [["ПЕРВЫЙ", "−10 %"], ["ПИЦЦАДНЯ", "−15 %"], ["ДОСТАВКА0", "доставка 0 ₽"], ["ДРУЗЬЯМ300", "−300 ₽"]];
+  const chips = codes.map(([c, v], i) => at(el("div", "abs chip", `${c}<em>${v}</em>`, r), 1510 - (i % 2) * 40, 250 + i * 120));
+  const cap = captions(r, [
+    [0.6, 5.6, "Маркетинг", "Промокоды: процент, сумма, бесплатная доставка", "Порог суммы, срок, лимит на гостя, публичные и персональные"],
+    [5.6, 11, "Гости", "База гостей с историей заказов", "Телефоны, адреса и заказы остаются у заведения, а не у агрегатора"],
+  ]);
+  r.querySelectorAll(".cap").forEach((c) => { c.style.width = "1080px"; });
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8));
+    lap.show(track(t, [["con-mario-promocodes-d", 0, 5.6], ["con-mario-customers-d", 5.6, 11]]));
+    ph.pose(seg(t, 0.4, 1.2));
+    ph.show([["sf-mario-m-promos", 1, kf(t, [[1, 0], [10, 0.15]])]]);
+    chips.forEach((c, i) => {
+      const v = seg(t, 1.2 + i * 0.4, 1.9 + i * 0.4);
+      c.style.opacity = v;
+      c.style.transform = `translateX(${(1 - easeOut(v)) * 80}px) translateY(${Math.sin(t * 1.2 + i) * 6}px)`;
+    });
+    cap(t);
+  };
+});
+
+scene("brand", "Бренд", 12, (r) => {
+  chapterTag(r, 12, "Бренд под владельцем");
+  const keys = ["mario", "tokio", "floriana"];
+  const laps = keys.map((k, i) => device("laptop", r, 110 + i * 570, 230, 640));
+  const main = device("laptop", r, 360, 120, 1200);
+  const cap = captions(r, [
+    [0.6, 6, "Настройки", "Логотип и скин — в два клика", "Витрина сразу перекрашивается под бренд"],
+    [6, 12, "Юридически", "Реквизиты и «О нас» на витрине", "Плательщик в счёте, страница реквизитов, Kit с QR для кассы"],
+  ]);
+  r.querySelectorAll(".cap").forEach((c) => { c.style.width = "1200px"; c.style.bottom = "40px"; });
+  return (t) => {
+    laps.forEach((l, i) => {
+      const inn = easeOut(seg(t, i * 0.25, 1 + i * 0.25));
+      const out = seg(t, 5.4, 6.2);
+      l.pose(inn * (1 - out), 1, 0, (1 - inn) * 80 - out * 60, (i - 1) * 4);
+      l.show([[`con-${keys[i]}-settings-brand-d`, 1]]);
+      l.root.style.zIndex = i === 1 ? 2 : 1;
+    });
+    main.pose(seg(t, 6, 6.8));
+    main.show(track(t, [["con-mario-settings-requisites-d", 6, 9.2], ["con-mario-settings-about-d", 9.2, 12]]));
+    cap(t);
+  };
+});
+
+scene("iiko", "iiko", 15, (r) => {
+  chapterTag(r, 13, "Интеграция с iiko");
+  const svg = el("div", "abs", `
+    <svg width="1600" height="420" viewBox="0 0 1600 420" aria-hidden="true">
+      <rect x="40" y="120" width="420" height="180" rx="28" fill="rgba(79,69,224,.25)" stroke="#8f86ff" stroke-width="2"/>
+      <text x="250" y="200" text-anchor="middle" font-size="44" font-weight="700" fill="#f6f7fc" style="font-family:Unbounded,sans-serif">Vezuvium</text>
+      <text x="250" y="250" text-anchor="middle" font-size="24" fill="#9aa8cc">витрина · консоль · кухня</text>
+      <rect x="1140" y="120" width="420" height="180" rx="28" fill="rgba(3,173,186,.18)" stroke="#3fe0e8" stroke-width="2"/>
+      <text x="1350" y="200" text-anchor="middle" font-size="44" font-weight="700" fill="#f6f7fc" style="font-family:Unbounded,sans-serif">iiko</text>
+      <text x="1350" y="250" text-anchor="middle" font-size="24" fill="#9aa8cc">касса · кухня ресторана</text>
+      <path id="ik-a" d="M1140 170 C 900 90, 700 90, 460 170" fill="none" stroke="#3fe0e8" stroke-width="3" stroke-dasharray="10 12"/>
+      <path id="ik-b" d="M460 250 C 700 330, 900 330, 1140 250" fill="none" stroke="#8f86ff" stroke-width="3" stroke-dasharray="10 12"/>
+      <text x="800" y="76" text-anchor="middle" font-size="28" font-weight="600" fill="#3fe0e8">меню, цены, стоп-листы</text>
+      <text x="800" y="380" text-anchor="middle" font-size="28" font-weight="600" fill="#b3adff">заказы с витрины, отмены</text>
+      <g id="ik-dots"></g>
+    </svg>`, r);
+  at(svg, 160, 230);
+  const pa = svg.querySelector("#ik-a");
+  const pb = svg.querySelector("#ik-b");
+  const g = svg.querySelector("#ik-dots");
+  const dots = Array.from({ length: 10 }, (_, i) => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", "9");
+    c.setAttribute("fill", i < 5 ? "#3fe0e8" : "#b3adff");
+    g.appendChild(c);
+    return c;
+  });
+  const la = pa.getTotalLength();
+  const lb = pb.getTotalLength();
+  const lap = device("laptop", r, 360, 120, 1200);
+  const cap = captions(r, [
+    [0.6, 6.4, "POS", "Меню приходит из iiko, заказы уходят в iiko", "Владелец подключает организацию сам, по apiLogin"],
+    [6.4, 15, "Консоль", "Кассы филиалов и статус проводки заказа", "Комбо, которые витрина не умеет, блокируются до продажи"],
+  ]);
+  r.querySelectorAll(".cap").forEach((c) => { c.style.width = "1300px"; c.style.bottom = "40px"; });
+  return (t) => {
+    const s = win(t, 0, 6.4, 0.6);
+    svg.style.opacity = s;
+    dots.forEach((d, i) => {
+      const path = i < 5 ? pa : pb;
+      const L = i < 5 ? la : lb;
+      const k = ((t * 0.32 + (i % 5) / 5) % 1);
+      const p = path.getPointAtLength(k * L);
+      d.setAttribute("cx", p.x);
+      d.setAttribute("cy", p.y);
+    });
+    pa.style.strokeDashoffset = `${t * 40}`;
+    pb.style.strokeDashoffset = `${-t * 40}`;
+    lap.pose(seg(t, 6.2, 7));
+    lap.show(track(t, [["con-iiko-settings-d", 6.2, 11, 0, 0.4], ["con-iiko-order-d", 11, 15]]));
+    cap(t);
+  };
+});
+
+scene("money", "Деньги и платформа", 14, (r) => {
+  chapterTag(r, 14, "Деньги и платформа");
+  const lap = device("laptop", r, 360, 110, 1200);
+  const cap = captions(r, [
+    [0.6, 5, "Тарифы", "Демо 14 дней, затем план и счёт", "PDF-счёт с реквизитами платформы и плательщика"],
+    [5, 9.5, "Без оплаты", "Витрина встаёт на паузу", "В консоли остаются оплата, статус и реквизиты"],
+    [9.5, 14, "Суперадмин", "Все тенанты и воронка запуска", "Мастер → первый выданный заказ → 10 гостей → повторный заказ → оплата"],
+  ]);
+  r.querySelectorAll(".cap").forEach((c) => { c.style.width = "1300px"; c.style.bottom = "40px"; });
+  return (t) => {
+    lap.pose(seg(t, 0, 0.8));
+    lap.show(track(t, [["con-mario-billing-d", 0, 5, 0, 0.3], ["con-suspended-d", 5, 9.5], ["con-platform-tenants-d", 9.5, 14]]));
+    cap(t);
+  };
+});
+
+scene("arch", "Под капотом", 13, (r) => {
+  chapterTag(r, 15, "Под капотом");
+  const nodes = [
+    ["sf", 120, 200, "Витрина PWA", "Next.js · MVVM · скины"],
+    ["con", 120, 470, "Консоль", "Next.js · FSD · MVVM"],
+    ["api", 760, 320, "Backend", "Fastify · Clean Architecture · Awilix"],
+    ["pg", 1420, 200, "PostgreSQL", "Drizzle · ltree для меню"],
+    ["s3", 1420, 470, "S3 / MinIO", "фото, логотипы, CDN"],
+    ["go", 760, 700, "iiko-сервис на Go", "горутина на каждое подключение"],
+    ["kafka", 1420, 760, "Kafka", "события с Inbox"],
+  ];
+  const lines = [["sf", "api", "JSON-RPC · TypeBox"], ["con", "api", "JSON-RPC · TypeBox"], ["api", "pg"], ["api", "s3"], ["api", "kafka"], ["go", "kafka"]];
+  const pos = Object.fromEntries(nodes.map(([id, x, y]) => [id, [x + 190, y + 70]]));
+  const svgNs = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNs, "svg");
+  svg.setAttribute("width", "1920");
+  svg.setAttribute("height", "1080");
+  svg.style.position = "absolute";
+  svg.style.left = "0";
+  svg.style.top = "0";
+  r.appendChild(svg);
+  const paths = lines.map(([a, b, label]) => {
+    const [x1, y1] = pos[a];
+    const [x2, y2] = pos[b];
+    const p = document.createElementNS(svgNs, "path");
+    const mx = (x1 + x2) / 2;
+    p.setAttribute("d", `M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", "rgba(143,134,255,.75)");
+    p.setAttribute("stroke-width", "3");
+    p.setAttribute("pathLength", "1");
+    p.setAttribute("stroke-dasharray", "1");
+    svg.appendChild(p);
+    const dot = document.createElementNS(svgNs, "circle");
+    dot.setAttribute("r", "8");
+    dot.setAttribute("fill", "#3fe0e8");
+    svg.appendChild(dot);
+    let text = null;
+    if (label) {
+      text = document.createElementNS(svgNs, "text");
+      text.setAttribute("x", String(mx + 40));
+      text.setAttribute("y", String((y1 + y2) / 2 - 16));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("font-size", "22");
+      text.setAttribute("fill", "#9aa8cc");
+      text.textContent = label;
+      svg.appendChild(text);
+    }
+    return { p, dot, text, L: p.getTotalLength() };
+  });
+  const boxes = nodes.map(([id, x, y, tt, dd]) => {
+    const b = at(el("div", "abs card", `<div class="h2" style="font-size:32px">${tt}</div><div class="lead" style="font-size:20px;margin-top:8px">${dd}</div>`, r), x, y, 380);
+    if (id === "go" || id === "kafka") b.style.borderColor = "rgba(63,224,232,.55)";
+    return b;
+  });
+  const foot = at(el("div", "abs lead", "Контракты — TypeBox в общем пакете: новый метод без обработчика не скомпилируется", r), 120, 960, 1300);
+  return (t) => {
+    boxes.forEach((b, i) => fade(b, seg(t, 0.3 + i * 0.35, 0.9 + i * 0.35), (1 - seg(t, 0.3 + i * 0.35, 0.9 + i * 0.35)) * 20));
+    paths.forEach((o, i) => {
+      const d = seg(t, 2.4 + i * 0.4, 3.6 + i * 0.4);
+      o.p.setAttribute("stroke-dashoffset", String(1 - d));
+      if (o.text) o.text.style.opacity = d;
+      const k = (t * 0.45 + i * 0.17) % 1;
+      const pt = o.p.getPointAtLength(k * o.L);
+      o.dot.setAttribute("cx", pt.x);
+      o.dot.setAttribute("cy", pt.y);
+      o.dot.style.opacity = d >= 1 ? 1 : 0;
+    });
+    fade(foot, seg(t, 7, 8));
+  };
+});
+
+scene("roadmap", "Дорожная карта", 9, (r) => {
+  chapterTag(r, 16, "Что сделано и что дальше");
+  const done = ["P1 Промокоды", "P2 Kit после запуска", "P3 Реквизиты и счёт", "P4 Звук на кухне", "P5 iiko", "P6 Скин «Флориана»"];
+  const box = at(el("div", "abs", null, r), 120, 230, 1680);
+  box.style.display = "flex";
+  box.style.flexWrap = "wrap";
+  box.style.gap = "18px";
+  const chips = done.map((d) => el("div", "chip", `${d}<em>готово</em>`, box));
+  const cur = el("div", "chip on", "P7 Тексты витрины у тенанта<em>в работе</em>", box);
+  const next = at(el("div", "abs", null, r), 120, 560, 1680);
+  next.style.display = "flex";
+  next.style.flexWrap = "wrap";
+  next.style.gap = "18px";
+  const nchips = ["Заказ ко времени", "Свой домен", "Приложение React Native", "Продуктовый магазин", "Автооплата подписки"].map((n) => {
+    const c = el("div", "chip", n, next);
+    c.style.borderStyle = "dashed";
+    c.style.color = "var(--muted)";
+    return c;
+  });
+  const h = at(el("div", "abs lead", "Кандидаты — открываются по одному срезу, когда в них упираются платящие тенанты", r), 120, 480, 1600);
+  return (t) => {
+    chips.forEach((c, i) => fade(c, seg(t, 0.2 + i * 0.25, 0.7 + i * 0.25)));
+    fade(cur, seg(t, 2, 2.6));
+    fade(h, seg(t, 3.4, 4));
+    nchips.forEach((c, i) => fade(c, seg(t, 3.8 + i * 0.25, 4.3 + i * 0.25)));
+  };
+});
+
+scene("finale", "Финал", 9, (r) => {
+  const left = device("phone", r, 200, 260, 280);
+  const lap = device("laptop", r, 560, 300, 800);
+  const right = device("phone", r, 1440, 260, 280);
+  const glow = at(el("div", "glow", null, r), 760, 0, 400);
+  glow.style.height = "240px";
+  const mark = at(el("img", "abs", null, r), 870, 60, 180);
+  mark.src = "mark.png";
+  mark.alt = "";
+  mark.style.mixBlendMode = "lighten";
+  const h = at(el("div", "abs h2", null, r), 0, 190, 1920);
+  h.style.textAlign = "center";
+  const hw = words(h, "Ваш бренд. Ваши заказы. Ваши клиенты.");
+  const cta = at(el("div", "abs chip on", "Попробовать 14 дней бесплатно", r), 0, 930);
+  cta.style.left = "50%";
+  cta.style.fontSize = "30px";
+  cta.style.padding = "20px 34px";
+  return (t) => {
+    const inn = easeOut(seg(t, 0, 1.4));
+    left.pose(inn, 1, 0, (1 - inn) * 120, -4);
+    right.pose(inn, 1, 0, (1 - inn) * 120, 4);
+    lap.pose(inn, 1, 0, (1 - inn) * 80);
+    left.show([["sf-tokio-m-home", 1, kf(t, [[0, 0], [9, 0.3]])]]);
+    right.show([["sf-floriana-m-home", 1, kf(t, [[0, 0], [9, 0.3]])]]);
+    lap.show([["sf-mario-d-home", 1, kf(t, [[0, 0], [9, 0.2]])]]);
+    mark.style.opacity = seg(t, 0.8, 1.8);
+    glow.style.opacity = seg(t, 0.8, 1.8);
+    reveal(hw, seg(t, 1.4, 3.4));
+    cta.style.opacity = seg(t, 3.6, 4.4);
+    cta.style.transform = `translateX(-50%) scale(${lerp(0.9, 1, easeOut(seg(t, 3.6, 4.4)))})`;
+  };
+});
+
+// ───────── «Подробнее» ─────────
+const D = {
+  intro: { t: "Что такое Vezuvium", p: [
+    "Vezuvium — инфраструктура прямых продаж для заведений: витрина заказов под брендом ресторана, кафе или магазина, консоль владельца и рабочее место кухни. Гость видит только бренд заведения, имя платформы на витрине не появляется.",
+    "Платформа мультивертикальная: один движок обслуживает еду и цветы, разница — в скине и словаре витрины.",
+  ], g: ["sf-mario-m-home", "sf-tokio-m-home", "sf-floriana-m-home", "con-mario-orders-d"] },
+  problem: { t: "Калькулятор выгоды", p: [
+    "Пример с лендинга: средний чек 1 500 ₽, 300 заказов в месяц, комиссия агрегатора 25 % — 112 500 ₽ в месяц.",
+    "Vezuvium стоит 2 000 ₽ в месяц плюс 1,9 % с выданного заказа до 200 заказов, дальше 0,9 %. Лендинг честно показывает три сценария: перенести 10 %, 30 % или 100 % заказов. QR на кассе не обещает оборот витрины агрегатора, реалистичный старт — первые 10 %.",
+  ], list: ["10 % заказов на своём канале: ~104 100 ₽ за оба канала", "30 %: ~83 300 ₽", "100 %: ~9 050 ₽"], g: ["con-landing-d", "con-landing-m"] },
+  landing: { t: "Лендинг платформы", p: [
+    "Лендинг продаёт владельцу, а не гостю: калькулятор комиссии, зачем бизнесу свой канал, как гость видит бренд заведения, сценарии запуска, 14 дней бесплатно, FAQ. Заявок нет — владелец регистрируется сам.",
+  ], g: ["con-landing-d", "con-landing-m", "con-requisites-d"] },
+  start: { t: "Запуск без разработчиков", p: [
+    "Регистрация по номеру телефона создаёт тенанта в демо-режиме на 14 дней. Мастер спрашивает вид заказов, скин, первый филиал и первое блюдо — после него у заведения есть рабочая ссылка на витрину.",
+    "Kit собирает всё для первого дня: ссылку, QR для кассы и стола, промокод «ПЕРВЫЙ» на первый заказ. Баннер Kit висит в шапке консоли до первого выданного заказа.",
+  ], g: ["con-register-d", "con-login-d", "con-onboarding-d", "con-mario-kit-d", "con-mario-settings-kit-d", "con-mario-settings-storefront-d"] },
+  skins: { t: "Скины и вертикали", p: [
+    "Скин — пакет дизайна витрины: токены цвета и шрифтов, стили, графика и словарь. Сейчас в галерее «Марио», «Токио» и «Флориана». Цветочный магазин работает на той же модели каталога: букет — позиция, размер букета — размер, упаковка и открытка — группы модификаторов.",
+    "Текущий срез P7 переносит тексты витрины со скина на тенанта: тип бизнеса предзаполняет словарь, а владелец правит любой текст во вкладке «Тексты».",
+  ], g: ["sf-mario-m-home", "sf-tokio-m-home", "sf-floriana-m-home", "sf-mario-m-menu", "sf-tokio-m-menu", "sf-floriana-m-menu"] },
+  guest: { t: "Путь гостя", p: [
+    "Витрина — PWA: открывается по ссылке или QR, ставится на экран телефона без магазина приложений. Вход по коду из SMS, корзина гостя без входа переносится в аккаунт.",
+  ], list: [
+    "Размеры и группы добавок с минимумом и максимумом, цена пересчитывается сразу",
+    "Промокод в корзине, скидка проверяется на сервере при расчёте и создании заказа",
+    "Доставка по зонам филиала или самовывоз; адрес сохраняется в книжку гостя",
+    "Оплата при получении — онлайн-эквайринг пока не в продукте",
+    "Статус заказа и «Мои заказы» в профиле",
+  ], g: ["sf-mario-m-dish", "sf-mario-m-cart", "sf-mario-m-checkout", "sf-mario-m-order", "sf-mario-m-profile", "sf-floriana-m-dish", "sf-tokio-m-dish"] },
+  desktop: { t: "Витрина на компьютере", p: [
+    "Та же витрина в широкой раскладке. Отдельных страниц под десктоп нет: акции, доставка с картой зон, «О нас», контакты филиалов и профиль адаптируются из одного кода.",
+  ], g: ["sf-floriana-d-home", "sf-tokio-d-home", "sf-mario-d-menu", "sf-mario-d-dish", "sf-floriana-d-checkout", "sf-mario-d-about", "sf-tokio-d-contacts", "sf-mario-d-order"] },
+  kitchen: { t: "Заказ на кухне", p: [
+    "Новый заказ попадает в консоль и в Staff PWA со звуком. Пока заказ в статусе «Новый», сигнал повторяется каждые 10 секунд.",
+  ], list: [
+    "Новый → Готовится → Готов к выдаче или курьеру → В пути → Выдан",
+    "Курьера назначает владелец или оператор, «В пути» отмечает курьер",
+    "Отмена из консоли; для заказов в iiko отмена уходит и в кассу",
+  ], g: ["con-mario-orders-d", "con-mario-order-d", "con-mario-orders-m", "con-tokio-orders-d", "con-floriana-orders-d"] },
+  staff: { t: "Сотрудники", p: [
+    "Роли: владелец, оператор, сборщик, курьер. Сборщик и курьер работают в Staff PWA на том же адресе, что и витрина, — достаточно телефона. Сотрудника заводят в консоли по номеру, вход — кодом из SMS.",
+  ], g: ["staff-mario-m-login", "staff-mario-m-orders", "staff-mario-m-order", "staff-tokio-m-orders", "staff-floriana-m-order", "con-mario-staff-d", "con-mario-staff-member-d"] },
+  menu: { t: "Меню и масштаб", p: [
+    "Каталог — дерево категорий до трёх уровней. У позиции: галерея фото, размеры, плоские группы модификаторов с минимумом, максимумом и обязательностью (как в iiko), метка «Хит», время приготовления и отключение по филиалам.",
+    "Нагрузочный тенант держит 10 000 позиций в 201 категории — на нём проверяют консоль и витрину на больших меню.",
+  ], g: ["con-mario-menu-d", "con-mario-dish-d", "con-mario-category-d", "con-zever-menu-d", "sf-zever-m-menu", "con-tokio-menu-d", "con-floriana-menu-d"] },
+  zones: { t: "Зоны доставки", p: [
+    "Зона — многоугольник на карте филиала со своей стоимостью, порогом бесплатной доставки и временем. Если адрес попадает в несколько зон, берётся ближайшая к филиалу. Минимальная сумма заказа задаётся на филиале.",
+  ], g: ["sf-mario-d-delivery", "sf-mario-m-delivery", "con-mario-zones-d", "con-mario-branches-d", "con-mario-branch-d"] },
+  promos: { t: "Промокоды и гости", p: [
+    "Виды скидки: процент, фиксированная сумма, бесплатная доставка. Ограничения: минимальная сумма, срок действия, общий лимит и лимит на гостя, филиал. Промокод бывает публичным или персональным — для выбранных гостей.",
+    "База гостей принадлежит заведению: телефон, имя, адреса и история заказов. Гостя можно заблокировать.",
+  ], g: ["con-mario-promocodes-d", "con-mario-promocode-d", "con-mario-customers-d", "con-mario-customer-d", "sf-mario-m-promos", "sf-floriana-m-promos"] },
+  brand: { t: "Бренд под владельцем", p: [
+    "В настройках: логотип и скин, адрес витрины, Kit, реквизиты, «О нас» и подключение iiko. Реквизиты тенанта попадают в счёт как плательщик, «О нас» и контакты филиалов — на витрину.",
+  ], g: ["con-mario-settings-brand-d", "con-tokio-settings-brand-d", "con-floriana-settings-brand-d", "con-mario-settings-storefront-d", "con-mario-settings-requisites-d", "con-mario-settings-about-d", "con-mario-settings-plan-d"] },
+  iiko: { t: "Интеграция с iiko", p: [
+    "Владелец вводит apiLogin, выбирает организацию и внешнее меню — меню синхронизируется сразу. Позиции из iiko помечены источником, их кассовые поля в консоли только для чтения. Каждому филиалу назначается терминальная группа.",
+    "Заказ с витрины уходит в iiko и ждёт подтверждения: вебхук от iiko или сверка раз в минуту. Статус проводки виден в карточке заказа. Комбо, которые витрина не поддерживает, блокируются до продажи.",
+  ], g: ["con-iiko-settings-d", "con-iiko-branch-pos-d", "con-iiko-order-d", "con-mario-settings-pos-d"] },
+  money: { t: "Деньги и платформа", p: [
+    "Демо — 14 дней. Дальше владелец выбирает план и период, получает счёт в PDF с реквизитами платформы и своими как плательщика; оплату отмечает платформа. После окончания плана и льготного периода тенант переходит в паузу: витрина закрыта, в консоли остаются оплата, статус и реквизиты.",
+    "Суперадмин видит всех тенантов, их счета и планы и воронку запуска каждого: мастер, первый выданный заказ, 10 гостей, повторный заказ, оплата. В консоль тенанта можно войти «в сопровождении».",
+  ], g: ["con-mario-billing-d", "con-suspended-d", "con-platform-tenants-d", "con-platform-tenant-d", "con-platform-invoices-d", "con-platform-plans-d"] },
+  arch: { t: "Архитектура", p: [
+    "Монорепозиторий на pnpm и Turborepo. Витрина и консоль — Next.js с MVVM и слоями FSD, границы слоёв проверяет линтер. Backend — Fastify по Clean Architecture: сценарии зависят от портов, а не от базы; адаптеры на Drizzle собираются в одном месте через Awilix.",
+    "API — JSON-RPC, контракты описаны TypeBox в общем пакете и проверяются на входе и выходе. Метод без обработчика — ошибка компиляции.",
+  ], callout: "Интеграция с iiko вынесена в отдельный сервис на Go. На каждое подключённое заведение он запускает свою горутину: рестораны синхронизируются параллельно, не ждут друг друга, а сбой у одного не задевает остальных. С основной системой сервис обменивается событиями через Kafka и принимает их по шаблону Inbox: сообщение сначала записывается, потом обрабатывается, поэтому повторная доставка не создаст дубль заказа.",
+  list: ["PostgreSQL: дерево меню на ltree, счётчики блюд держит триггер", "S3 / MinIO: фото и логотипы, отдача через CDN", "Тесты: Vitest для логики, Playwright для экранов"], g: [] },
+  roadmap: { t: "Дорожная карта", p: [
+    "Работа идёт срезами поведения: один срез в работе, у каждого — критерий готовности на устройстве. Закрыты промокоды, Kit, реквизиты и счёт, повтор звука на кухне, iiko и скин «Флориана». В работе — тексты витрины, которые принадлежат тенанту.",
+    "Кандидаты: заказ ко времени, свой домен, приложение на React Native, продуктовый режим, автооплата подписки. Их открывают, когда в них упираются платящие тенанты.",
+  ], g: [] },
+  finale: { t: "Попробовать", p: [
+    "Регистрация на лендинге по номеру телефона, 14 дней бесплатно. Витрина, консоль и Staff PWA доступны сразу после мастера.",
+  ], g: ["con-landing-d", "sf-mario-d-home", "sf-tokio-d-home", "sf-floriana-d-home"] },
+};
+
+// ───────── плеер ─────────
+const stage = document.getElementById("stage");
+const frameEl = document.getElementById("frame");
+const layer = document.getElementById("layer");
+const sweep = document.getElementById("sweep");
+const playBtn = document.getElementById("play");
+const timeEl = document.getElementById("time");
+const scrub = document.getElementById("scrub");
+const fill = scrub.querySelector(".fill");
+const chaptersEl = document.getElementById("chapters");
+const overlay = document.getElementById("play-overlay");
+
+const starts = [];
+let acc = 0;
+for (const s of S) { starts.push(acc); acc += s.dur; }
+const TOTAL = acc;
+const POSTER = 6.2;
+let T = POSTER;
+let playing = false;
+let started = false;
+let cur = -1;
+let update = null;
+let lastNow = null;
+
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+scrub.setAttribute("aria-valuemax", String(Math.round(TOTAL)));
+overlay.querySelector("span").lastChild.textContent = `Смотреть · ${fmt(TOTAL)}`;
+
+S.forEach((s, i) => {
+  if (i > 0) {
+    const tick = el("div", "tick", null, scrub);
+    tick.style.left = `${(starts[i] / TOTAL) * 100}%`;
+  }
+  const b = el("button", "chap", `${String(i).padStart(2, "0")} ${s.title}`, chaptersEl);
+  b.type = "button";
+  b.addEventListener("click", () => { seek(starts[i] + 0.01); if (!started) start(); });
+});
+const chapButtons = Array.from(chaptersEl.children);
+
+function sceneIndex(t) {
+  let i = 0;
+  while (i + 1 < S.length && t >= starts[i + 1]) i += 1;
+  return i;
+}
+function mount(i) {
+  layer.innerHTML = "";
+  const root = el("div", "scene", null, layer);
+  update = S[i].build(root);
+  cur = i;
+  chapButtons.forEach((b, k) => b.classList.toggle("on", k === i));
+}
+function render() {
+  const i = sceneIndex(T);
+  if (i !== cur) mount(i);
+  const local = T - starts[i];
+  const d = S[i].dur;
+  const inA = i === 0 ? 1 : seg(local, 0, 0.35);
+  const outA = i === S.length - 1 ? 1 : seg(local, d, d - 0.35);
+  layer.style.opacity = Math.min(inA, outA);
+  update(local, d);
+  let near = 1e9;
+  for (let k = 1; k < starts.length; k += 1) {
+    const dd = T - starts[k];
+    if (Math.abs(dd) < Math.abs(near)) near = dd;
+  }
+  const w = 0.55;
+  if (Math.abs(near) < w && started) {
+    sweep.hidden = false;
+    sweep.style.transform = `translateX(${(near / w) * 135}%)`;
+  } else {
+    sweep.hidden = true;
+  }
+  fill.style.width = `${(T / TOTAL) * 100}%`;
+  timeEl.textContent = `${fmt(T)} / ${fmt(TOTAL)}`;
+  scrub.setAttribute("aria-valuenow", String(Math.round(T)));
+  scrub.setAttribute("aria-valuetext", `${fmt(T)}, ${S[i].title}`);
+}
+function loop(now) {
+  if (playing && lastNow != null) {
+    T += Math.min(0.1, (now - lastNow) / 1000);
+    if (T >= TOTAL) { T = TOTAL - 0.001; setPlaying(false); }
+  }
+  lastNow = now;
+  render();
+  requestAnimationFrame(loop);
+}
+function setPlaying(v) {
+  playing = v;
+  playBtn.textContent = v ? "❚❚" : "▶";
+  playBtn.setAttribute("aria-label", v ? "Пауза" : "Смотреть");
+}
+function start() {
+  started = true;
+  overlay.hidden = true;
+  if (T === POSTER) T = 0;
+  setPlaying(true);
+}
+function seek(t) { T = clamp(t, 0, TOTAL - 0.001); }
+
+overlay.addEventListener("click", start);
+playBtn.addEventListener("click", () => {
+  if (!started) { start(); return; }
+  if (!playing && T >= TOTAL - 0.01) T = 0;
+  setPlaying(!playing);
+});
+function scrubTo(e) {
+  const r = scrub.getBoundingClientRect();
+  seek(((e.clientX - r.left) / r.width) * TOTAL);
+  if (!started) { started = true; overlay.hidden = true; setPlaying(false); }
+}
+scrub.addEventListener("pointerdown", (e) => {
+  scrub.setPointerCapture(e.pointerId);
+  scrubTo(e);
+  const move = (ev) => scrubTo(ev);
+  const up = () => { scrub.removeEventListener("pointermove", move); scrub.removeEventListener("pointerup", up); };
+  scrub.addEventListener("pointermove", move);
+  scrub.addEventListener("pointerup", up);
+});
+document.getElementById("fs").addEventListener("click", () => {
+  const req = document.fullscreenElement ? document.exitFullscreen() : frameEl.requestFullscreen?.();
+  Promise.resolve(req).catch(() => {});
+});
+document.addEventListener("keydown", (e) => {
+  if (!detailsEl.hidden) {
+    if (e.key === "Escape") closeDetails();
+    if (e.key === "ArrowRight") galStep(1);
+    if (e.key === "ArrowLeft") galStep(-1);
+    return;
+  }
+  if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+  if (e.key === " ") { e.preventDefault(); playBtn.click(); }
+  else if (e.key === "ArrowRight") { seek(T + 5); if (!started) start(); }
+  else if (e.key === "ArrowLeft") seek(T - 5);
+  else if (e.key === "]") seek(starts[Math.min(S.length - 1, sceneIndex(T) + 1)] + 0.01);
+  else if (e.key === "[") seek(starts[Math.max(0, sceneIndex(T) - (T - starts[sceneIndex(T)] < 1 ? 1 : 0))] + 0.01);
+  else if (e.key === "d" || e.key === "в") openDetails();
+});
+
+// Масштаб сцены 1920×1080 под рамку.
+function fit() {
+  const s = Math.min(frameEl.clientWidth / 1920, frameEl.clientHeight / 1080);
+  const dx = (frameEl.clientWidth - 1920 * s) / 2;
+  const dy = (frameEl.clientHeight - 1080 * s) / 2;
+  stage.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+}
+new ResizeObserver(fit).observe(frameEl);
+fit();
+
+// ───────── окно «Подробнее» ─────────
+const detailsEl = document.getElementById("details");
+const gal = document.getElementById("d-gal");
+let resumeAfter = false;
+let lastFocus = null;
+function openDetails() {
+  const s = S[sceneIndex(T)];
+  const d = D[s.id];
+  if (!d) return;
+  resumeAfter = playing;
+  setPlaying(false);
+  lastFocus = document.activeElement;
+  document.getElementById("d-kick").textContent = `${String(sceneIndex(T)).padStart(2, "0")} · ${s.title}`;
+  document.getElementById("d-title").textContent = d.t;
+  const text = document.getElementById("d-text");
+  text.innerHTML = "";
+  d.p.forEach((p) => el("p", null, p, text));
+  if (d.callout) el("p", "callout", d.callout, text);
+  if (d.list) {
+    const ul = el("ul", null, null, text);
+    d.list.forEach((li) => el("li", null, li, ul));
+  }
+  gal.innerHTML = "";
+  d.g.forEach((name) => {
+    const f = el("figure", null, null, gal);
+    const img = el("img", name.includes("-m-") || /-m$/.test(name) ? "tall" : "wide", null, f);
+    img.src = `shots/${name}.webp`;
+    img.alt = name;
+    img.loading = "lazy";
+    el("figcaption", null, label(name), f);
+  });
+  gal.parentElement.hidden = d.g.length === 0;
+  detailsEl.hidden = false;
+  document.getElementById("d-close").focus();
+}
+function closeDetails() {
+  detailsEl.hidden = true;
+  if (resumeAfter) setPlaying(true);
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function galStep(dir) {
+  const figs = Array.from(gal.children);
+  if (!figs.length) return;
+  const left = gal.scrollLeft;
+  const idx = figs.findIndex((f) => f.offsetLeft - gal.offsetLeft >= left - 4);
+  const target = figs[clamp((idx < 0 ? 0 : idx) + dir, 0, figs.length - 1)];
+  gal.scrollTo({ left: target.offsetLeft - gal.offsetLeft, behavior: "smooth" });
+}
+function label(name) {
+  const who = { mario: "Марио", tokio: "Токио", floriana: "Флориана", zever: "нагрузочный тенант", iiko: "тенант с iiko", platform: "суперадмин" };
+  const parts = name.split("-");
+  const app = parts[0] === "sf" ? "Витрина" : parts[0] === "staff" ? "Staff PWA" : "Консоль";
+  const tenant = Object.keys(who).find((k) => parts.includes(k));
+  const dev = parts.includes("m") ? "телефон" : "компьютер";
+  return [app, tenant ? who[tenant] : null, dev].filter(Boolean).join(" · ");
+}
+document.getElementById("details-btn").addEventListener("click", openDetails);
+document.getElementById("details-btn-stage").addEventListener("click", openDetails);
+document.getElementById("d-close").addEventListener("click", closeDetails);
+document.getElementById("g-prev").addEventListener("click", () => galStep(-1));
+document.getElementById("g-next").addEventListener("click", () => galStep(1));
+detailsEl.addEventListener("click", (e) => { if (e.target === detailsEl) closeDetails(); });
+
+// Прогрев кадров, чтобы смены экранов не мигали.
+const warm = new Set();
+S.forEach((s) => { const src = s.build.toString().match(/"(?:sf|con|staff)-[a-z0-9-]+"/g) || []; src.forEach((m) => warm.add(m.slice(1, -1))); });
+["sf-mario-m-", "sf-tokio-m-", "sf-floriana-m-"].forEach((p) => ["home", "menu"].forEach((n) => warm.add(p + n)));
+let warmDelay = 0;
+for (const name of warm) { setTimeout(() => { const i = new Image(); i.src = `shots/${name}.webp`; }, warmDelay); warmDelay += 40; }
+
+render();
+requestAnimationFrame(loop);
+</script>
+
+</body></html>
