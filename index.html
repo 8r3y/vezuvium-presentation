@@ -179,6 +179,7 @@ button.primary { background: var(--violet); border-color: transparent; }
     <button id="fs" type="button" class="opt" aria-label="Во весь экран">⛶</button>
   </div>
   <audio id="bgm" src="bgm.mp3" preload="auto"></audio>
+  <audio id="voice" src="voice.mp3" preload="auto"></audio>
   <nav class="chapters" id="chapters" aria-label="Главы"></nav>
 </div>
 
@@ -214,6 +215,18 @@ function kf(t, keys) {
       const [t0, v0] = keys[i - 1];
       const [t1, v1] = keys[i];
       return lerp(v0, v1, ease((t - t0) / (t1 - t0)));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/** Кусочно-линейная подмена времени: [[новое t, исходное t], …]. */
+function warp(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i += 1) {
+    if (t <= keys[i][0]) {
+      const [a0, b0] = keys[i - 1];
+      const [a1, b1] = keys[i];
+      return lerp(b0, b1, (t - a0) / (a1 - a0));
     }
   }
   return keys[keys.length - 1][1];
@@ -478,8 +491,11 @@ scene("guest", "Путь гостя", 42, (r) => {
   const nodes = steps.map(([, tt, dd], i) => el("div", "step", `<div class="n">${i + 1}</div><div><div class="tt">${tt}</div><div class="dd">${dd}</div></div>`, list));
   const W = ph.scrW;
   const H = ph.scrH;
-  return (t) => {
-    ph.pose(seg(t, 0, 0.8), 1, 0, (1 - easeOut(seg(t, 0, 1))) * 60);
+  // Экраны подстроены под фразы диктора: исходная раскладка 0/6/13/20/26/33 → моменты слов в voice.mp3.
+  const GUEST_WARP = [[0, 0], [14, 6], [18.4, 13], [22.5, 20], [26, 26], [31, 33], [42, 42]];
+  return (t0) => {
+    const t = warp(t0, GUEST_WARP);
+    ph.pose(seg(t0, 0, 0.8), 1, 0, (1 - easeOut(seg(t0, 0, 1))) * 60);
     ph.show(track(t, [
       ["sf-mario-m-home", 0, 6, 0, 0.22],
       ["sf-mario-m-menu", 6, 13, 0, 0.32],
@@ -980,6 +996,21 @@ const fill = scrub.querySelector(".fill");
 const chaptersEl = document.getElementById("chapters");
 const overlay = document.getElementById("play-overlay");
 const bgm = document.getElementById("bgm");
+const voice = document.getElementById("voice");
+const TRACKS = [bgm, voice];
+// Интервалы речи в voice.mp3 (из tools/build-voice.py): под голосом музыка тише.
+const VOICE_CUES = [[0.25, 8.45], [9.5, 20.89], [22.4, 48.25], [49.35, 68.52], [69.6, 85.78], [87.6, 107.42], [111.6, 123.15], [126.25, 145.97], [149.6, 158.37], [160.4, 177.88], [180.5, 187.15], [190.35, 200.18], [201.5, 210.97], [213.5, 224.93], [228.4, 240.19], [242.4, 254.01], [255.45, 262.54], [264.3, 272.65]];
+const BGM_VOL = 0.62;
+const BGM_DUCKED = 0.2;
+function duckAt(t) {
+  let d = 0;
+  for (const [a, b] of VOICE_CUES) d = Math.max(d, Math.min(seg(t, a - 0.45, a - 0.05), seg(t, b + 0.9, b + 0.2)));
+  return d;
+}
+function bgmVolume() {
+  if (detailsEl && !detailsEl.hidden) return 0.16;
+  return BGM_VOL + (BGM_DUCKED - BGM_VOL) * ease(duckAt(T));
+}
 const muteBtn = document.getElementById("mute");
 
 const starts = [];
@@ -1052,22 +1083,22 @@ function playSweep() {
   src.start(now);
 }
 function syncAudioState() {
-  bgm.muted = muted;
-  bgm.volume = detailsEl && !detailsEl.hidden ? 0.16 : 0.62;
+  TRACKS.forEach((a) => { a.muted = muted; });
+  bgm.volume = bgmVolume();
   muteBtn.textContent = muted ? "🔇" : "🔊";
   muteBtn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
   muteBtn.setAttribute("aria-pressed", String(muted));
   if (playing && !muted) {
-    if (bgm.readyState >= 1 && Math.abs(bgm.currentTime - T) > 0.28) {
-      bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
-    }
+    TRACKS.forEach((a) => {
+      if (a.readyState >= 1 && Math.abs(a.currentTime - T) > 0.28) a.currentTime = clamp(T, 0, TOTAL - 0.05);
+    });
     // Mobile browsers (Xiaomi/Chrome) require a user gesture to resume AudioContext.
     // Resume on every user interaction to recover sound after seek.
     const c = getAudioCtx();
     if (c && c.state === "suspended") c.resume().catch(() => {});
-    bgm.play().catch(() => {});
+    TRACKS.forEach((a) => a.play().catch(() => {}));
   } else {
-    bgm.pause();
+    TRACKS.forEach((a) => a.pause());
   }
 }
 
@@ -1133,8 +1164,11 @@ function render() {
 function loop(now) {
   if (playing && lastNow != null) {
     T += Math.min(0.1, (now - lastNow) / 1000);
-    if (!muted && !bgm.paused && bgm.readyState >= 2 && Math.abs(bgm.currentTime - T) > 0.35) {
-      bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+    if (!muted) {
+      TRACKS.forEach((a) => {
+        if (!a.paused && a.readyState >= 2 && Math.abs(a.currentTime - T) > 0.35) a.currentTime = clamp(T, 0, TOTAL - 0.05);
+      });
+      bgm.volume = bgmVolume();
     }
     if (T >= TOTAL) { T = TOTAL - 0.001; setPlaying(false); }
   }
@@ -1159,7 +1193,8 @@ function start() {
 function seek(t) {
   T = clamp(t, 0, TOTAL - 0.001);
   kitchenFired = T >= KITCHEN_AT;
-  if (bgm.readyState >= 1) bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+  TRACKS.forEach((a) => { if (a.readyState >= 1) a.currentTime = clamp(T, 0, TOTAL - 0.05); });
+  bgm.volume = bgmVolume();
 }
 function toggleMute() {
   muted = !muted;
@@ -1168,10 +1203,10 @@ function toggleMute() {
   syncAudioState();
 }
 muteBtn.addEventListener("click", toggleMute);
-bgm.addEventListener("loadedmetadata", () => {
-  if (Math.abs(bgm.currentTime - T) > 0.25) bgm.currentTime = clamp(T, 0, TOTAL - 0.05);
+TRACKS.forEach((a) => a.addEventListener("loadedmetadata", () => {
+  if (Math.abs(a.currentTime - T) > 0.25) a.currentTime = clamp(T, 0, TOTAL - 0.05);
   syncAudioState();
-});
+}));
 
 overlay.addEventListener("click", start);
 playBtn.addEventListener("click", () => {
